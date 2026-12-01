@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOOKROOM</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #101116;
+    color: #fff;
+    font-family: -apple-system, Arial, sans-serif;
+    padding: 22px;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.logo span {
+    color: #b48aff;
+}
+.subtitle {
+    color: #92939e;
+    font-size: 13px;
+    margin-top: 6px;
+}
+h2 {
+    font-size: 22px;
+}
+.search {
+    width: 100%;
+    padding: 15px;
+    border-radius: 13px;
+    border: 1px solid #30313b;
+    background: #1c1d25;
+    color: white;
+    font-size: 15px;
+}
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+}
+.action {
+    background: #20212b;
+    border: 1px solid #30313b;
+    padding: 19px;
+    border-radius: 17px;
+    color: white;
+    text-align: left;
+    font-size: 15px;
+}
+.action b {
+    display: block;
+    margin-top: 12px;
+}
+.action small {
+    display: block;
+    color: #999ba8;
+    margin-top: 5px;
+}
+.books {
+    margin-top: 30px;
+}
+.book {
+    background: #20212b;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+.book p {
+    color: #a4a5b0;
+    font-size: 13px;
+}
+button {
+    cursor: pointer;
+}
+.upload {
+    width: 100%;
+    border: 0;
+    padding: 16px;
+    background: #a77cff;
+    color: #14111b;
+    border-radius: 13px;
+    font-weight: bold;
+    font-size: 15px;
+    margin-top: 20px;
+}
+nav {
+    display: flex;
+    justify-content: space-around;
+    background: #1c1d25;
+    padding: 17px 5px;
+    border-radius: 16px;
+    margin-top: 28px;
+    color: #b48aff;
+    font-size: 12px;
+}
+nav span {
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<div class="logo">BOOK<span>ROOM</span></div>
+<div class="subtitle">Твоя общая книжная вселенная</div>
+</div>
+<div>📚</div>
+</header>
+
+<h2>Привет! 👋</h2>
+<p class="subtitle">Что будем читать сегодня?</p>
+
+<input class="search" placeholder="🔍 Найти книгу...">
+
+<div class="actions">
+<button class="action" onclick="showBooks()">
+📖
+<b>Библиотека</b>
+<small>Все книги</small>
+</button>
+<button class="action" onclick="uploadBook()">
+➕
+<b>Добавить книгу</b>
+<small>Загрузить файл</small>
+</button>
+<button class="action" onclick="alert('Скоро здесь появятся комнаты!')">
+👥
+<b>Читать вместе</b>
+<small>Книжные комнаты</small>
+</button>
+<button class="action" onclick="alert('Скоро здесь появятся закладки!')">
+🔖
+<b>Закладки</b>
+<small>Твои страницы</small>
+</button>
+</div>
+
+<div class="books" id="books">
+<h2>Моя библиотека</h2>
+<div class="book">
+📕 <b>Твоя первая книга</b>
+<p>Здесь появятся добавленные книги</p>
+</div>
+</div>
+
+<input type="file" id="file" accept=".pdf,.epub,.txt"
+style="display:none" onchange="fileSelected(event)">
+
+<button class="upload" onclick="uploadBook()">
++ Добавить свою книгу
+</button>
+
+<nav>
+<span>🏠<br>Главная</span>
+<span>📚<br>Книги</span>
+<span>👥<br>Комнаты</span>
+<span>👤<br>Профиль</span>
+</nav>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
+function showBooks() {
+    document.getElementById("books").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function uploadBook() {
+    document.getElementById("file").click();
+}
+
+function fileSelected(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    alert("Выбрана книга: " + file.name +
+    "\nНа следующем этапе подключим сохранение файлов.");
+}
+</script>
+
+</body>
+</html>
