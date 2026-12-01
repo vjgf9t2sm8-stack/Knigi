@@ -175,10 +175,65 @@ style="display:none" onchange="fileSelected(event)">
 </nav>
 
 <script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
 const tg = window.Telegram?.WebApp;
+
 if (tg) {
     tg.ready();
     tg.expand();
+}
+
+// Данные твоего проекта Supabase
+const SUPABASE_URL = "https://qpspensrauyzifhitnud.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_I706rOizumhC0QtcQPB9Xw_nuUHoZsg";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// Загрузка книг из общей библиотеки
+async function loadBooks() {
+    const container = document.getElementById("books");
+
+    container.innerHTML = "<h2>Моя библиотека</h2><p>Загрузка...</p>";
+
+    const { data, error } = await db
+        .from("books")
+        .select("id, title, author, description")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.innerHTML =
+            "<h2>Моя библиотека</h2><p>Ошибка загрузки книг</p>";
+        console.error(error);
+        return;
+    }
+
+    container.innerHTML = "<h2>Общая библиотека</h2>";
+
+    if (!data || data.length === 0) {
+        container.innerHTML +=
+            "<p>📚 Пока книг нет. Скоро здесь появятся первые книги!</p>";
+        return;
+    }
+
+    data.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "book";
+
+        const title = document.createElement("b");
+        title.textContent = "📖 " + book.title;
+
+        const author = document.createElement("p");
+        author.textContent = book.author || "Автор не указан";
+
+        card.append(title, author);
+        container.appendChild(card);
+    });
 }
 
 function showBooks() {
@@ -188,17 +243,8 @@ function showBooks() {
 }
 
 function uploadBook() {
-    document.getElementById("file").click();
+    alert("Загрузка книг подключим следующим этапом.");
 }
 
-function fileSelected(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    alert("Выбрана книга: " + file.name +
-    "\nНа следующем этапе подключим сохранение файлов.");
-}
+loadBooks();
 </script>
-
-</body>
-</html>
