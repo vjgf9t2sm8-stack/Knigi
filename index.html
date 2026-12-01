@@ -207,12 +207,75 @@ function uploadBook() {
 }
 
 // Выбор файла
-function fileSelected(event) {
+
+async function fileSelected(event) {
     const file = event.target.files[0];
 
     if (!file) return;
 
-    alert("Выбрана книга: " + file.name);
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!["pdf", "epub", "txt"].includes(extension)) {
+        alert("Можно загружать только PDF, EPUB и TXT");
+        event.target.value = "";
+        return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+        alert("Максимальный размер книги — 50 МБ");
+        event.target.value = "";
+        return;
+    }
+
+    const title = prompt("Название книги:", file.name.replace(/\.[^/.]+$/, ""));
+
+    if (!title || !title.trim()) {
+        event.target.value = "";
+        return;
+    }
+
+    const author = prompt("Автор книги:") || "Не указан";
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = Date.now() + "_" + safeName;
+
+    alert("Загружаем книгу. Подожди...");
+
+    try {
+        const { error: uploadError } = await db.storage
+            .from("book-files")
+            .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { error: insertError } = await db
+            .from("books")
+            .insert({
+                title: title.trim(),
+                author: author.trim(),
+                file_path: filePath,
+                file_type: extension,
+                file_size: file.size,
+                added_by_name: tg?.initDataUnsafe?.user?.first_name || "Читатель"
+            });
+
+        if (insertError) {
+            await db.storage.from("book-files").remove([filePath]);
+            throw insertError;
+        }
+
+        alert("Книга успешно добавлена в BOOKROOM! 📚");
+
+        await loadBooks();
+
+    } catch (error) {
+        console.error("Ошибка загрузки:", error);
+        alert("Не удалось загрузить книгу: " + error.message);
+    }
+
+    event.target.value = "";
+}
+
 }
 
 // Загрузка каталога
