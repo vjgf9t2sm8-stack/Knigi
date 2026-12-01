@@ -158,7 +158,19 @@ nav span {
 📕 <b>Твоя первая книга</b>
 <p>Здесь появятся добавленные книги</p>
 </div>
+
+<div id="reader" style="display:none; margin-top:25px;">
+    <button class="upload" onclick="closeReader()">
+        ← Назад в библиотеку
+    </button>
+
+    <h2 id="readerTitle">Название книги</h2>
+    <div id="readerContent"
+         style="background:#20212b; padding:15px;
+         border-radius:14px; min-height:400px;">
+    </div>
 </div>
+
 
 <input type="file" id="file" accept=".pdf,.epub,.txt"
 style="display:none" onchange="fileSelected(event)">
@@ -300,6 +312,8 @@ async function loadBooks() {
         data.forEach(book => {
             const card = document.createElement("div");
             card.className = "book";
+            card.style.cursor = "pointer";
+card.onclick = () => openBook(book);
 
             const title = document.createElement("b");
             title.textContent = "📖 " + book.title;
@@ -319,4 +333,68 @@ async function loadBooks() {
 }
 
 loadBooks();
+
+async function openBook(book) {
+    const reader = document.getElementById("reader");
+    const content = document.getElementById("readerContent");
+
+    document.getElementById("readerTitle").textContent =
+        book.title + (book.author ? " — " + book.author : "");
+
+    reader.style.display = "block";
+    content.innerHTML = "Загружаем книгу...";
+
+    reader.scrollIntoView({ behavior: "smooth" });
+
+    try {
+        const { data, error } = await db.storage
+            .from("book-files")
+            .createSignedUrl(book.file_path, 3600);
+
+        if (error) throw error;
+
+        if (book.file_type === "pdf") {
+            const frame = document.createElement("iframe");
+            frame.src = data.signedUrl;
+            frame.style.width = "100%";
+            frame.style.height = "650px";
+            frame.style.border = "0";
+            frame.style.background = "white";
+
+            content.replaceChildren(frame);
+
+        } else if (book.file_type === "txt") {
+            const response = await fetch(data.signedUrl);
+
+            if (!response.ok) {
+                throw new Error("Не удалось получить текст книги");
+            }
+
+            const text = await response.text();
+            const article = document.createElement("div");
+
+            article.style.whiteSpace = "pre-wrap";
+            article.style.lineHeight = "1.7";
+            article.textContent = text;
+
+            content.replaceChildren(article);
+
+        } else {
+            content.textContent =
+                "Для EPUB-читалки подключим отдельный модуль.";
+        }
+
+    } catch (error) {
+        console.error(error);
+        content.textContent = "Ошибка открытия книги: " + error.message;
+    }
+}
+
+function closeReader() {
+    document.getElementById("reader").style.display = "none";
+    document.getElementById("books").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
 </script>
