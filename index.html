@@ -152,11 +152,12 @@ nav span {
 </button>
 </div>
 
+
 <div class="books" id="books">
-<h2>Моя библиотека</h2>
-<div class="book">
-📕 <b>Твоя первая книга</b>
-<p>Здесь появятся добавленные книги</p>
+    <h2>Моя библиотека</h2>
+    <div id="bookList">
+        <p>Загрузка книг...</p>
+    </div>
 </div>
 
 <div id="reader" style="display:none; margin-top:25px;">
@@ -165,21 +166,29 @@ nav span {
     </button>
 
     <h2 id="readerTitle">Название книги</h2>
+
     <div id="readerContent"
          style="background:#20212b; padding:15px;
          border-radius:14px; min-height:400px;">
     </div>
 </div>
 
-
-<input type="file" id="file" accept=".pdf,.epub,.txt"
-style="display:none" onchange="fileSelected(event)">
+<input type="file" id="file"
+accept=".pdf,.epub,.txt"
+style="display:none"
+onchange="fileSelected(event)">
 
 <button class="upload" onclick="uploadBook()">
-+ Добавить свою книгу
+    + Добавить свою книгу
 </button>
 
 <nav>
+    <span>🏠<br>Главная</span>
+    <span>📚<br>Книги</span>
+    <span>👥<br>Комнаты</span>
+    <span>👤<br>Профиль</span>
+</nav>
+
 <span>🏠<br>Главная</span>
 <span>📚<br>Книги</span>
 <span>👥<br>Комнаты</span>
@@ -289,23 +298,24 @@ async function fileSelected(event) {
 }
 
 // Загрузка каталога
-async function loadBooks() {
-    const container = document.getElementById("books");
 
-    container.innerHTML = "<h2>Общая библиотека</h2><p>Загрузка...</p>";
+async function loadBooks() {
+    const container = document.getElementById("bookList");
+
+    container.innerHTML = "<p>Загрузка...</p>";
 
     try {
         const { data, error } = await db
             .from("books")
-            .select("id, title, author, description")
+            .select("id, title, author, description, file_path, file_type")
             .order("created_at", { ascending: false });
 
         if (error) throw error;
 
-        container.innerHTML = "<h2>Общая библиотека</h2>";
+        container.innerHTML = "";
 
         if (!data || data.length === 0) {
-            container.innerHTML += "<p>📚 Пока книг нет</p>";
+            container.innerHTML = "<p>📚 Пока книг нет</p>";
             return;
         }
 
@@ -313,7 +323,7 @@ async function loadBooks() {
             const card = document.createElement("div");
             card.className = "book";
             card.style.cursor = "pointer";
-card.onclick = () => openBook(book);
+            card.onclick = () => openBook(book);
 
             const title = document.createElement("b");
             title.textContent = "📖 " + book.title;
@@ -328,9 +338,11 @@ card.onclick = () => openBook(book);
     } catch (error) {
         console.error("Ошибка:", error);
         container.innerHTML =
-            "<h2>Общая библиотека</h2><p>Не удалось загрузить книги</p>";
+            "<p>Не удалось загрузить книги: " +
+            error.message + "</p>";
     }
 }
+
 
 loadBooks();
 
@@ -398,3 +410,5 @@ function closeReader() {
 }
 
 </script>
+</body>
+</html>
